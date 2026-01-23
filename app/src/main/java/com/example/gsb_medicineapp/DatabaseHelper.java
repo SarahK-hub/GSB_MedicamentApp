@@ -164,16 +164,16 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         if (cursor.moveToFirst()){
             do {
                 int codeCIS = cursor.getInt(cursor.getColumnIndex("Code_CIS"));
-                String denomination_du_medicament = cursor.getString(cursor.getColumnIndex("denomination_du_medicament"));
-                String forme_pharmaceutique = cursor.getString(cursor.getColumnIndex("forme_pharmaceutique"));
+                String denomination_medicament = cursor.getString(cursor.getColumnIndex("denomination_du_medicament"));
+                String formePharmaceutique = cursor.getString(cursor.getColumnIndex("forme_pharmaceutique"));
                 String voies_dadministration = cursor.getString(cursor.getColumnIndex("Voies_dadministration"));
                 String statut_administratif_de_lAMM = cursor.getString(cursor.getColumnIndex("nb_molecule"));
                 String titulairesMedicament= cursor.getString(cursor.getColumnIndex("Titulaires"));
 
                 Medicament medicament = new Medicament() ;
                 medicament.setCodeCIS(codeCIS);
-                medicament.setDenomination(denomination_du_medicament);
-                medicament.setFormePharmaceutique(forme_pharmaceutique);
+                medicament.setDenomination(denomination_medicament);
+                medicament.setFormePharmaceutique(formePharmaceutique);
                 medicament.setVoiesAdmin(voies_dadministration);
                 medicament.setStatutAdministratif(statut_administratif_de_lAMM);
                 medicament.setTitulaires(titulairesMedicament);
