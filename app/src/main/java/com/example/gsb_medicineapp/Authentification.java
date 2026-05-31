@@ -1,9 +1,12 @@
 package com.example.gsb_medicineapp;
 
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -18,6 +21,9 @@ public class Authentification extends AppCompatActivity {
     private EditText codeV,codeS;
     private LinearLayout layoutCle;
     String myRandomKey;
+    private static final  String PREF_NAME = "UserPrefs";//fichier installé en local
+    private static final String KEY_USER_STATUS = "userStatus";
+    private static final String SECURETOKEN = "Euroforma";//connexion sécurisé
 
     @Override
     //constructeur de la classe
@@ -29,10 +35,17 @@ public class Authentification extends AppCompatActivity {
         layoutCle = findViewById(R.id.layout_cle);
         layoutCle.setVisibility(View.INVISIBLE);
     } //ici se ferme le constructeur
+    private void afficherMessage(String msg){
+        Toast.makeText(this,msg,Toast.LENGTH_LONG).show();
+    }
+
+
     public void afficherLayout(View v){
         layoutCle.setVisibility(View.VISIBLE);
         String codeVisiteur =codeV.getText().toString();
         myRandomKey = genererChaineAleatoire(5);
+        SendKeyTask SendKeyTask= new SendKeyTask(getApplicationContext());
+        SendKeyTask.execute(codeVisiteur,myRandomKey,SECURETOKEN);
     }
     private String genererChaineAleatoire(int longueur){
         String caracteresPermis = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
@@ -47,6 +60,26 @@ public class Authentification extends AppCompatActivity {
         }
 
         return chaineAleatoire.toString();
+    }
+    public void comparerChaine(View v){
+        String codeSecurite =codeS.getText().toString().trim();
+        if (myRandomKey.equals(codeSecurite)){
+            afficherMessage("connexion valide");
+            setUserStatus("authentification=OK");
+            Intent authIntent = new Intent(this, Authentification.class);
+//          startActivity(authIntent);//redirige vers page d'authentification
+            finish();
+        }else{
+             afficherMessage("la clé de sécurité saisie n'est pas correct");
+             setUserStatus("authentification=KO");
+        }
+    }
+    public void setUserStatus(String status){
+        SharedPreferences preferences = getSharedPreferences(PREF_NAME, MODE_PRIVATE);
+        SharedPreferences.Editor editor =preferences.edit();
+        editor.putString(KEY_USER_STATUS,status);
+        editor.apply();
+
     }
     //ici je déclare mes méthodes
 }

@@ -27,9 +27,10 @@ import java.util.List;
      protected void onCreate(Bundle savedInstanceState) {
          super.onCreate(savedInstanceState);
          setContentView(R.layout.activity_main);
-//         if (!isuserAuthentificated()){
+
+//          if (!isuserAuthentificated()){
 //             Intent authIntent = new Intent(this, Authentification.class);
-//             startActivity(authIntent);
+//             startActivity(authIntent);//redirige vers page d'authentification
 //             finish();
 //
 //         }
@@ -57,7 +58,7 @@ import java.util.List;
          SharedPreferences preferences = getSharedPreferences(PREF_NAME, MODE_PRIVATE);
          String userStatus = preferences.getString(KEY_USER_STATUS,"");
          return "authentification=OK".equals(userStatus);
-     }
+     }//retourne vrai si le user est authentifié
 
      private void performSearch() {
          String denomination_du_medicament = denomination.getText().toString().trim();
