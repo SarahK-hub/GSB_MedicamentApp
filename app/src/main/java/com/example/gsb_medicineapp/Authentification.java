@@ -66,8 +66,8 @@ public class Authentification extends AppCompatActivity {
         if (myRandomKey.equals(codeSecurite)){
             afficherMessage("connexion valide");
             setUserStatus("authentification=OK");
-            Intent authIntent = new Intent(this, Authentification.class);
-//          startActivity(authIntent);//redirige vers page d'authentification
+            Intent authIntent = new Intent(this, MainActivity.class);
+            startActivity(authIntent);//redirige vers page d'authentification
             finish();
         }else{
              afficherMessage("la clé de sécurité saisie n'est pas correct");
@@ -81,5 +81,6 @@ public class Authentification extends AppCompatActivity {
         editor.apply();
 
     }
+
     //ici je déclare mes méthodes
 }

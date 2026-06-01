@@ -1,6 +1,7 @@
  package com.example.gsb_medicineapp;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
@@ -15,7 +16,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import java.util.List;
 
  public class MainActivity extends AppCompatActivity {
-    private static final String PREF_NAME = "userPrefs";
+    private static final String PREF_NAME = "UserPrefs";
     private static final String KEY_USER_STATUS = "userStatus";
     private EditText denomination,forme,titulaire,substance;
     private Button btnSearch;
@@ -28,12 +29,12 @@ import java.util.List;
          super.onCreate(savedInstanceState);
          setContentView(R.layout.activity_main);
 
-//          if (!isuserAuthentificated()){
-//             Intent authIntent = new Intent(this, Authentification.class);
-//             startActivity(authIntent);//redirige vers page d'authentification
-//             finish();
-//
-//         }
+          if (!isuserAuthentificated()){
+             Intent authIntent = new Intent(this, Authentification.class);
+             startActivity(authIntent);//redirige vers page d'authentification
+            finish();
+
+       }
          denomination = findViewById(R.id.edit_text_denomination_du_medicament);
          forme = findViewById(R.id.edit_text_forme_pharmaceutique);
          titulaire = findViewById(R.id.edit_text_titulaires);
@@ -84,6 +85,20 @@ import java.util.List;
              // Masquez le clavier
              imm.hideSoftInputFromWindow(vueCourante.getWindowToken(), 0);
          }
+
+     }
+     public void setUserStatus(String status){
+         SharedPreferences preferences = getSharedPreferences(PREF_NAME, MODE_PRIVATE);
+         SharedPreferences.Editor editor =preferences.edit();
+         editor.putString(KEY_USER_STATUS,status);
+         editor.apply();
+
+     }
+     public void deconnexion(View v){
+         setUserStatus("authentification=KO");
+         Intent authIntent = new Intent(this,Authentification.class);
+         startActivity(authIntent);
+
      }
 
      private void setupVoieAdminSpinner(){
