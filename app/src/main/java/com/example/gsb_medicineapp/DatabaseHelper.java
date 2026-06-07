@@ -150,7 +150,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
        selectionArgs.add("%" + removeAccents(denomination_substance) +"%");
        String finSQL="";
        if (!voie_admin.equals(PREMIERE_VOIE)){
-           finSQL=" AND voie_admin LIKE ?";
+           finSQL=" AND voies_dadministration LIKE ?";
            selectionArgs.add(voie_admin);
        }
        String SQLSubstance = "SELECT CODE_CIS FROM CIS_COMPO_bdpm WHERE replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(upper(Denomination_substance), 'Â','A'),'Ä','A'),'À','A'),'É','E'),'Á','A'),'Ï','I'), 'Ê','E'),'È','E'),'Ô','O'),'Ü','U'), 'Ç','C' ) LIKE ?" ;
@@ -163,19 +163,19 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         Cursor cursor = db.rawQuery(query, selectionArgs.toArray(new String[0]));
         if (cursor.moveToFirst()){
             do {
-                int codeCIS = cursor.getInt(cursor.getColumnIndex("Code_CIS"));
-                String denomination_medicament = cursor.getString(cursor.getColumnIndex("denomination_du_medicament"));
-                String formePharmaceutique = cursor.getString(cursor.getColumnIndex("forme_pharmaceutique"));
-                String voies_dadministration = cursor.getString(cursor.getColumnIndex("Voies_dadministration"));
-                String statut_administratif_de_lAMM = cursor.getString(cursor.getColumnIndex("nb_molecule"));
-                String titulairesMedicament= cursor.getString(cursor.getColumnIndex("Titulaires"));
+                int codeCIS = cursor.getInt(cursor.getColumnIndexOrThrow("Code_CIS"));
+                String denomination_medicament = cursor.getString(cursor.getColumnIndexOrThrow("Denomination_du_medicament"));
+                String formePharmaceutique = cursor.getString(cursor.getColumnIndexOrThrow("Forme_pharmaceutique"));
+                String voies_dadministration = cursor.getString(cursor.getColumnIndexOrThrow("Voies_dadministration"));
+                String statut_administratif = cursor.getString(cursor.getColumnIndexOrThrow("Statut_administratif_de_lAMM"));
+                String titulairesMedicament= cursor.getString(cursor.getColumnIndexOrThrow("Titulaires"));
 
                 Medicament medicament = new Medicament() ;
                 medicament.setCodeCIS(codeCIS);
                 medicament.setDenomination(denomination_medicament);
                 medicament.setFormePharmaceutique(formePharmaceutique);
                 medicament.setVoiesAdmin(voies_dadministration);
-                medicament.setStatutAdministratif(statut_administratif_de_lAMM);
+                medicament.setStatutAdministratif(statut_administratif);
                 medicament.setTitulaires(titulairesMedicament);
 
                 medicamentList.add(medicament);
