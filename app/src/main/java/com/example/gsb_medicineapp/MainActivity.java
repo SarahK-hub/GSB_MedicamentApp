@@ -1,11 +1,14 @@
  package com.example.gsb_medicineapp;
 
+import android.app.AlertDialog;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -55,6 +58,15 @@ import java.util.List;
              }
          });
 
+         listViewMedicament.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+             @Override
+             public void onItemClick(AdapterView<?> adapterView, View view, int position, long id) {
+                 // Get the selected item
+                 Medicament selectedMedicament = (Medicament) adapterView.getItemAtPosition(position);
+                 // Show composition of the selected medicament
+                 afficherCompositionMedicament(selectedMedicament);
+             }
+         });
      }
 
 
@@ -114,5 +126,38 @@ import java.util.List;
          spinnerVoieAdmin.setAdapter(spinnerAdapter);
      }
 
+private  void afficherCompositionMedicament(Medicament medicament){
+         List<String> compositionMedicament = dbHelper.getCompositionMedicament(medicament.getCodeCIS());
+         List<String> presentationMedicament = dbHelper.getPresentationMedicament(medicament.getCodeCIS());
+         AlertDialog.Builder builder = new AlertDialog.Builder(this);
+         builder.setTitle("composition et présentation" + medicament.getDenomination());
+         StringBuilder boiteText= new StringBuilder();
 
+         if (compositionMedicament.isEmpty()) {
+        boiteText.append("Pas de composition").append("\n");
+    } else {
+        boiteText.append("Composition : \n");
+        for (String item : compositionMedicament) {
+            boiteText.append(item).append("\n");
+        }
+
+        if (presentationMedicament.isEmpty()) {
+            boiteText.append("Pas de presentation").append("\n");
+        } else {
+            boiteText.append("Présentation : \n");
+            for (String item : presentationMedicament) {
+                boiteText.append(item).append("\n");
+            }
+            builder.setMessage(boiteText.toString());
+        }
+
+        builder.setPositiveButton("OK", new DialogInterface.OnClickListener() {
+            public void onClick(DialogInterface dialog, int which) {
+                dialog.dismiss();
+            }
+        });
+        AlertDialog dialog = builder.create();
+        dialog.show();
+    }
+}
  }
