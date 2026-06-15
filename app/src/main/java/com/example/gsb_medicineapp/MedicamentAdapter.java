@@ -28,6 +28,8 @@ public class MedicamentAdapter extends ArrayAdapter<Medicament> {
         TextView tvVoieAdministration=convertView.findViewById(R.id.voie_admin);
         TextView tvTitulaire=convertView.findViewById(R.id.titulaire);
         TextView tvStatutAdmin=convertView.findViewById(R.id.statut_admin);
+        TextView tvTxRemboursement=convertView.findViewById(R.id.tx_remboursement_spinner);
+
 
         tvCodeCIS.setText(String.valueOf(medicament.getCodeCIS()));
         tvDenomination.setText(String.valueOf(medicament.getDenomination()));
@@ -35,6 +37,7 @@ public class MedicamentAdapter extends ArrayAdapter<Medicament> {
         tvVoieAdministration.setText(String.valueOf(medicament.getVoiesAdmin()));
         tvTitulaire.setText(String.valueOf(medicament.getTitulaires()));
         tvStatutAdmin.setText(String.valueOf(medicament.getStatutAdministratif()));
+        tvTxRemboursement.setText(String.valueOf(medicament.getTxRemboursement()));
 
         return convertView;
     }

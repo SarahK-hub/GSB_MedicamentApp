@@ -24,7 +24,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final int DATABASE_VERSION = 2;
     private String DATABASE_PATH;
     private static DatabaseHelper sInstance;
+    private static final String REMBOURSEMENT="Selectionnez un taux de remboursement";
     private static final String PREMIERE_VOIE = "Selectionnez une voie d'administration";
+
 
     public static synchronized DatabaseHelper getInstance(Context context) {
         if (sInstance == null) {
@@ -128,6 +130,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = this.getReadableDatabase();
         Cursor cursor = db.rawQuery("SELECT DISTINCT UPPER (Voies_dadministration) FROM CIS_bdpm WHERE Voies_dadministration NOT LIKE '%;%' ORDER BY Voies_dadministration",null);
         voiesAdminList.add(PREMIERE_VOIE);
+
         if (cursor.moveToFirst()){
             do {
                 String voieAdmin = cursor.getString(0).toString();
@@ -139,8 +142,30 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.close();
         return voiesAdminList;
     }
+    public List<String> getTxRemboursement(){
+        List<String> txRemboursementList = new ArrayList<>();
+        //cette ligne ci dessous permet la connexion avec la base de donnée
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery(
+                "SELECT DISTINCT UPPER(Taux_remboursement) FROM CIS_CIP_bdpm WHERE Taux_remboursement IS NOT NULL ORDER BY Taux_remboursement",
+                null
+        );
+        txRemboursementList.add(REMBOURSEMENT);
+
+        if (cursor.moveToFirst()){
+            do {
+                String txRemboursement = cursor.getString(0).toString();
+                txRemboursementList.add((txRemboursement));
+            }
+            while (cursor.moveToNext());
+        }
+        cursor.close();
+        db.close();
+        return txRemboursementList;
+    }
+
     //fonction permettant de lancer la recherche de medicament
-    public List<Medicament> searchMedicaments(String denomination_du_medicament, String forme_pharmaceutique, String titulaires, String denomination_substance, String voie_admin){
+    public List<Medicament> searchMedicaments(String denomination_du_medicament, String forme_pharmaceutique, String titulaires, String denomination_substance,String tx_remboursement ,String voie_admin){
        List<Medicament> medicamentList= new ArrayList<>();
        List<String> selectionArgs = new ArrayList<>();
        SQLiteDatabase db = this.getReadableDatabase();//connexion ac base de donnee
@@ -149,17 +174,28 @@ public class DatabaseHelper extends SQLiteOpenHelper {
        selectionArgs.add("%" + titulaires +"%");
        selectionArgs.add("%" + removeAccents(denomination_substance) +"%");
        String finSQL="";
-       if (!voie_admin.equals(PREMIERE_VOIE)){
-           finSQL=" AND voies_dadministration LIKE ?";
-           selectionArgs.add(voie_admin);
-       }
+        if (!tx_remboursement.equals(REMBOURSEMENT)) {
+            finSQL += "AND cip.Taux_remboursement LIKE ?"
+                    ;
+
+            selectionArgs.add(tx_remboursement);
+        }
+
+        if (!voie_admin.equals(PREMIERE_VOIE)) {
+            finSQL += " AND m.Voies_dadministration LIKE ?";
+            selectionArgs.add(voie_admin);
+        }
        String SQLSubstance = "SELECT CODE_CIS FROM CIS_COMPO_bdpm WHERE replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(upper(Denomination_substance), 'Â','A'),'Ä','A'),'À','A'),'É','E'),'Á','A'),'Ï','I'), 'Ê','E'),'È','E'),'Ô','O'),'Ü','U'), 'Ç','C' ) LIKE ?" ;
-        String query = "SELECT * , (select count(*) from CIS_COMPO_bdpm c where c.Code_CIS = m.Code_CIS) AS nb_molecule FROM CIS_bdpm m WHERE " +
-                "denomination_du_medicament LIKE ? AND " +
-                "forme_pharmaceutique LIKE ? AND " +
-                "titulaires LIKE ? AND " +
-                "Code_CIS IN (" + SQLSubstance +")" +
-                finSQL;
+        String query =  "SELECT DISTINCT m.*, cip.Taux_remboursement , " +
+                "(SELECT COUNT(*) FROM CIS_COMPO_bdpm c WHERE c.Code_CIS = m.Code_CIS) AS nb_molecule " +
+                "FROM CIS_bdpm m " +
+                "INNER JOIN CIS_CIP_bdpm cip ON m.Code_CIS = cip.Code_CIS " +
+                "WHERE m.Denomination_du_medicament LIKE ? " +
+                "AND m.Forme_pharmaceutique LIKE ? " +
+                "AND m.Titulaires LIKE ? " +
+                "AND m.Code_CIS IN (" + SQLSubstance + ") "
+                + finSQL;
+
         Cursor cursor = db.rawQuery(query, selectionArgs.toArray(new String[0]));
         if (cursor.moveToFirst()){
             do {
@@ -169,12 +205,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 String voies_dadministration = cursor.getString(cursor.getColumnIndexOrThrow("Voies_dadministration"));
                 String statut_administratif = cursor.getString(cursor.getColumnIndexOrThrow("Statut_administratif_de_lAMM"));
                 String titulairesMedicament= cursor.getString(cursor.getColumnIndexOrThrow("Titulaires"));
+                String taux_remboursement = cursor.getString(cursor.getColumnIndexOrThrow("Taux_remboursement"));
 
                 Medicament medicament = new Medicament() ;
                 medicament.setCodeCIS(codeCIS);
                 medicament.setDenomination(denomination_medicament);
                 medicament.setFormePharmaceutique(formePharmaceutique);
                 medicament.setVoiesAdmin(voies_dadministration);
+                medicament.setTxRemboursement(taux_remboursement);
                 medicament.setStatutAdministratif(statut_administratif);
                 medicament.setTitulaires(titulairesMedicament);
 

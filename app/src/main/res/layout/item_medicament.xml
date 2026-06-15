@@ -49,6 +49,12 @@
         android:hint="statut administratif :"
         android:textStyle="italic"
         android:id="@+id/statut_admin"/>
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:hint="taux de remboursement :"
+        android:textStyle="italic"
+        android:id="@+id/tx_remboursement_spinner"/>
 
 
 

@@ -26,6 +26,7 @@ import java.util.List;
     private Button btnSearch;
     private DatabaseHelper dbHelper;
 
+    private Spinner spinnerTxRemboursement;
     private Spinner spinnerVoieAdmin;
     private ListView listViewMedicament;
 
@@ -47,8 +48,10 @@ import java.util.List;
          btnSearch=findViewById(R.id.btn_rechercher);
          dbHelper = new DatabaseHelper(this);//initialisation de base de donnée
          spinnerVoieAdmin=findViewById(R.id.voie_admin_spinner);
+         spinnerTxRemboursement = findViewById(R.id.tx_remboursement_spinner);
          listViewMedicament=findViewById(R.id.list_view_medicament);
          setupVoieAdminSpinner();
+         setuptxRemboursementSpinner();
 
          btnSearch.setOnClickListener(new View.OnClickListener() {
              @Override
@@ -82,7 +85,8 @@ import java.util.List;
          String titulaires = titulaire.getText().toString().trim();
          String denomination_substance = substance.getText().toString().trim();
          String voie_admin=spinnerVoieAdmin.getSelectedItem().toString();
-         List<Medicament> searchResults =dbHelper.searchMedicaments(denomination_du_medicament,forme_pharmaceutique,titulaires,denomination_substance,voie_admin) ;
+         String tx_remboursement = spinnerTxRemboursement.getSelectedItem().toString();
+         List<Medicament> searchResults =dbHelper.searchMedicaments(denomination_du_medicament,forme_pharmaceutique,titulaires,denomination_substance,tx_remboursement,voie_admin) ;
          //trim supprime les espaces
      // ici faire appel à la fonction search medicament en mettant en paramètres les saisies utilisateurs récupérées
          MedicamentAdapter adapter = new MedicamentAdapter(this,searchResults);
@@ -124,6 +128,13 @@ import java.util.List;
 
          spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
          spinnerVoieAdmin.setAdapter(spinnerAdapter);
+     }
+     private void setuptxRemboursementSpinner(){
+         List<String> txRemboursementList = dbHelper.getTxRemboursement();
+         ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,txRemboursementList);
+
+         spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+         spinnerTxRemboursement.setAdapter(spinnerAdapter);
      }
 
 private  void afficherCompositionMedicament(Medicament medicament){

@@ -5,6 +5,7 @@ package com.example.gsb_medicineapp;
         private String denomination;
         private String formePharmaceutique;
         private String voiesAdmin;
+        private  String txRemboursement;
         private String titulaires;
         private String statutAdministratif;
         private String nbMolecule;
@@ -45,6 +46,11 @@ package com.example.gsb_medicineapp;
         public void setVoiesAdmin(String voiesAdmin) {
             this.voiesAdmin = voiesAdmin;
         }
+        public String getTxRemboursement() {
+            return txRemboursement;
+        }
+
+        public void setTxRemboursement(String txRemboursement) { this.txRemboursement = txRemboursement;}
 
         // Getter et Setter pour titulaires
         public String getTitulaires() {

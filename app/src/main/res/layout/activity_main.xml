@@ -44,10 +44,17 @@ android:orientation="vertical">
     android:hint="Dénomination_substance" />
 
 <Spinner
+    android:id="@+id/tx_remboursement_spinner"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+/>
+
+<Spinner
     android:id="@+id/voie_admin_spinner"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
   />
+
 
 <Button
     android:layout_width="match_parent"
